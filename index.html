@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ilgi 일기</title>
+<meta name="theme-color" content="#d64541">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/tigre.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ilgi">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <img src="icons/tigre.svg" alt="" class="logo">
+    <div><h1>ilgi <span class="ko">일기</span></h1><p class="tag">mon journal en coréen</p></div>
+  </div>
+  <button class="icon-btn" id="btn-settings" aria-label="Réglages">
+    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>
+  </button>
+</header>
+
+<section class="hero">
+  <div class="buddy" id="buddy"></div>
+  <div class="hero-text">
+    <p class="date-ko" id="date-ko"></p>
+    <p class="date-fr" id="date-fr"></p>
+    <p class="buddy-name" id="buddy-name"></p>
+  </div>
+</section>
+
+<main>
+  <!-- ÉCRIRE -->
+  <section class="view" id="v-ecrire">
+    <div class="row">
+      <label class="lbl" for="entry-date">Date</label>
+      <input type="date" id="entry-date">
+    </div>
+    <div class="paper">
+      <textarea id="entry-text" lang="ko" spellcheck="false" placeholder="오늘은…  (raconte ta journée en coréen)"></textarea>
+    </div>
+    <div class="photo-zone">
+      <label class="btn ghost" for="photo-input">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2.5h5L16 6"/></svg>
+        Photo de mon carnet
+      </label>
+      <input type="file" id="photo-input" accept="image/*" hidden>
+      <div class="photo-preview" id="photo-preview" hidden>
+        <img id="photo-img" alt="Photo du carnet">
+        <div class="photo-actions">
+          <button class="btn" id="btn-ocr">Lire la photo</button>
+          <button class="btn ghost small" id="btn-photo-del">Retirer</button>
+        </div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn red" id="btn-analyse">Analyser ma page</button>
+      <button class="btn ghost" id="btn-listen-text">Écouter</button>
+      <span class="saved" id="saved"></span>
+    </div>
+    <p class="status" id="status-ecrire" role="status"></p>
+  </section>
+
+  <!-- ANALYSE -->
+  <section class="view" id="v-analyse" hidden>
+    <div id="analyse-out"></div>
+  </section>
+
+  <!-- CARTES -->
+  <section class="view" id="v-cartes" hidden>
+    <div class="chips" id="deck-filter">
+      <button class="chip on" data-f="all">Toutes</button>
+      <button class="chip" data-f="revoir">À revoir</button>
+      <button class="chip" data-f="jour">Cette page</button>
+    </div>
+    <div id="deck-empty" class="empty" hidden></div>
+    <div id="deck" hidden>
+      <p class="counter" id="card-count"></p>
+      <div class="flip" id="flip" tabindex="0" aria-label="Retourner la carte">
+        <div class="flip-in">
+          <div class="face front"><p class="card-ko" id="card-ko"></p><p class="hint">touche pour retourner</p></div>
+          <div class="face back"><div class="doodle" id="card-pic"></div><p class="card-fr" id="card-fr"></p><p class="card-ko small" id="card-ko2"></p></div>
+        </div>
+      </div>
+      <div class="card-nav">
+        <button class="btn ghost" id="card-prev" aria-label="Précédente">‹</button>
+        <button class="btn ghost" id="card-say">Écouter</button>
+        <button class="btn ghost" id="card-shuffle">Mélanger</button>
+        <button class="btn ghost" id="card-next" aria-label="Suivante">›</button>
+      </div>
+      <div class="card-judge">
+        <button class="btn" id="card-ok">Je savais</button>
+        <button class="btn red" id="card-ko-btn">À revoir</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section class="view" id="v-quiz" hidden>
+    <div id="quiz"></div>
+  </section>
+
+  <!-- CARNET -->
+  <section class="view" id="v-carnet" hidden>
+    <div id="carnet"></div>
+  </section>
+</main>
+
+<nav class="tabs" id="tabs">
+  <a href="#ecrire" data-v="ecrire"><b>쓰기</b><span>Écrire</span></a>
+  <a href="#analyse" data-v="analyse"><b>분석</b><span>Analyse</span></a>
+  <a href="#cartes" data-v="cartes"><b>카드</b><span>Cartes</span></a>
+  <a href="#quiz" data-v="quiz"><b>퀴즈</b><span>Quiz</span></a>
+  <a href="#carnet" data-v="carnet"><b>일기장</b><span>Carnet</span></a>
+</nav>
+
+<dialog id="settings">
+  <form method="dialog" class="dlg">
+    <h2>Réglages</h2>
+    <label class="lbl" for="api-key">Clé API Anthropic</label>
+    <input type="password" id="api-key" autocomplete="off" placeholder="sk-ant-…">
+    <p class="note">La clé reste dans ce navigateur, sur cet appareil. Elle sert à l'analyse, à la lecture des photos et aux quiz de grammaire. Chaque analyse est facturée sur ton compte Anthropic.</p>
+    <label class="lbl" for="api-model">Modèle</label>
+    <select id="api-model">
+      <option value="claude-sonnet-5-5">Claude Sonnet 5.5 (conseillé)</option>
+      <option value="claude-haiku-5-5">Claude Haiku 5.5 (moins cher)</option>
+      <option value="claude-opus-5-5">Claude Opus 5.5 (le plus précis)</option>
+    </select>
+    <div class="actions">
+      <button class="btn" type="button" id="btn-test-key">Tester la clé</button>
+      <span class="status" id="status-key"></span>
+    </div>
+    <h3>Sauvegarde</h3>
+    <p class="note">Tes pages restent sur cet appareil. Exporte-les de temps en temps, ou pour passer du téléphone à l'ordinateur.</p>
+    <div class="actions">
+      <button class="btn ghost" type="button" id="btn-export">Exporter</button>
+      <label class="btn ghost" for="import-input">Importer</label>
+      <input type="file" id="import-input" accept="application/json" hidden>
+    </div>
+    <p class="status" id="status-backup"></p>
+    <div class="actions end"><button class="btn red" value="close">Fermer</button></div>
+  </form>
+</dialog>
+
+<script src="characters.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
